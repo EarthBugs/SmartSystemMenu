@@ -236,6 +236,12 @@
     <Compile Include="Native\Constants.cs" />
     <Compile Include="Utils\SystemUtils.cs" />
     <Compile Include="SystemMenu.cs" />
+    <Compile Include="WindowContentArea.cs" />
+    <Compile Include="WindowContentFit.cs" />
+    <Compile Include="Settings\ContentAreaProfiles.cs" />
+    <Compile Include="Forms\ContentAreaForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="SystemTrayMenu.cs" />
     <Compile Include="Win32Window.cs" />
     <Compile Include="WindowAlignment.cs" />

@@ -31,6 +31,10 @@ namespace SmartSystemMenu
         public const int SC_SIZE = 0x477F;
         public const int SC_SIZE_DEFAULT = 0x4778;
         public const int SC_SIZE_CUSTOM = 0x4779;
+        public const int SC_SIZE_CONTENT_FIT = 0x477A;
+        public const int SC_SIZE_CONTENT_CALIBRATE = 0x477B;
+        public const string ContentFitItemName = "size_content_fit";
+        public const string ContentCalibrateItemName = "size_content_calibrate";
         public const int SC_MINIMIZE_TO_SYSTEMTRAY = 0x4780;
         public const int SC_MINIMIZE_ALWAYS_TO_SYSTEMTRAY = 0x4781;
         public const int SC_INFORMATION = 0x4782;
@@ -111,6 +115,8 @@ namespace SmartSystemMenu
             NameToId["size"] = SC_SIZE;
             NameToId["size_default"] = SC_SIZE_DEFAULT;
             NameToId["size_custom"] = SC_SIZE_CUSTOM;
+            NameToId[ContentFitItemName] = SC_SIZE_CONTENT_FIT;
+            NameToId[ContentCalibrateItemName] = SC_SIZE_CONTENT_CALIBRATE;
             NameToId["size_resizable"] = SC_RESIZABLE;
             NameToId["move_to"] = SC_MOVE_TO;
             NameToId["alignment"] = SC_ALIGN;

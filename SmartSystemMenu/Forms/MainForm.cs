@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Threading;
 using System.Runtime.InteropServices;
+using System.Xml;
 using SmartSystemMenu.Extensions;
 using SmartSystemMenu.Utils;
 using SmartSystemMenu.Hooks;
@@ -31,6 +32,9 @@ namespace SmartSystemMenu.Forms
         private AboutForm _aboutForm;
         private ApplicationSettingsForm _settingsForm;
         private readonly List<DimForm> _dimForms;
+        private readonly ContentAreaProfiles _contentAreas =
+            new ContentAreaProfiles(Path.Combine(AssemblyUtils.AssemblyDirectory, "ContentAreas.xml"));
+        private readonly Dictionary<IntPtr, WindowContentFit> _contentFits = new Dictionary<IntPtr, WindowContentFit>();
         private ApplicationSettings _settings;
         private readonly WindowSettings _windowSettings;
         private readonly IntPtr _parentHandle;
@@ -209,6 +213,11 @@ namespace SmartSystemMenu.Forms
 
         protected override void OnClosed(EventArgs e)
         {
+            foreach (var fit in _contentFits.Values)
+            {
+                fit.Dispose();
+            }
+            _contentFits.Clear();
             _callWndProcHook?.Stop();
             _getMsgHook?.Stop();
             _shellHook?.Stop();
@@ -829,6 +838,14 @@ namespace SmartSystemMenu.Forms
                             }
                             break;
 
+                        case MenuItemId.SC_SIZE_CONTENT_FIT:
+                            ChangeContentArea(window, calibrate: false);
+                            break;
+
+                        case MenuItemId.SC_SIZE_CONTENT_CALIBRATE:
+                            ChangeContentArea(window, calibrate: true);
+                            break;
+
                         case MenuItemId.SC_RESIZABLE:
                             {
                                 var isChecked = window.Menu.IsMenuItemChecked(MenuItemId.SC_RESIZABLE);
@@ -1168,6 +1185,39 @@ namespace SmartSystemMenu.Forms
         private void MenuItemHooked(object sender, KeyboardEventArgs e)
         {
             var handle = GetForegroundWindow();
+            if (e.MenuItemId == MenuItemId.SC_SIZE_CONTENT_FIT)
+            {
+#if WIN32
+                var executable = WindowContentArea.GetExecutable(handle);
+                if (string.IsNullOrEmpty(executable) ||
+                    _settings.ExcludedProcessItems.Any(x => string.Equals(x.Name, Path.GetFileName(executable), StringComparison.OrdinalIgnoreCase)))
+                {
+                    return;
+                }
+                try
+                {
+                    if (WindowContentArea.HasEdgePreset(handle, executable) || _contentAreas.Find(executable) != null)
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            if (GetForegroundWindow() == handle)
+                            {
+                                bool managedWindow = _windows.TryGetValue(handle, out var window);
+                                ChangeContentArea(window ?? new Window(handle), calibrate: false, disposeWindow: !managedWindow,
+                                                  executable: executable);
+                            }
+                        }));
+                        e.Succeeded = true;
+                    }
+                }
+                catch (Exception ex) when (IsContentProfileError(ex))
+                {
+                    // Let the focused program receive the key if its calibration cannot be read.
+                }
+#endif
+                return;
+            }
+
             var systemMenuHandle = GetSystemMenu(handle, false);
 
             if (handle != null && handle != IntPtr.Zero && systemMenuHandle != null && systemMenuHandle != IntPtr.Zero)
@@ -1262,6 +1312,122 @@ namespace SmartSystemMenu.Forms
             window.ShowNormal();
             window.SetSize(_settings.Sizer.SizerType, item.Width, item.Height, item.Left, item.Top);
             window.Menu.UncheckMenuItems(MenuItemId.SC_ROLLUP);
+        }
+
+        private void ChangeContentArea(Window window, bool calibrate, bool disposeWindow = false, string executable = null)
+        {
+            bool started = false;
+            try
+            {
+                if (_contentFits.ContainsKey(window.Handle))
+                {
+                    return;
+                }
+                executable ??= WindowContentArea.GetExecutable(window.Handle);
+                if (string.IsNullOrEmpty(executable))
+                {
+                    ShowContentFitMessage(window, "content_area_unavailable", "The active program or its effective area could not be measured.");
+                    return;
+                }
+
+                bool edgePreset = WindowContentArea.HasEdgePreset(window.Handle, executable);
+                var profile = _contentAreas.Find(executable);
+                if (calibrate || (profile == null && !edgePreset))
+                {
+                    var dpiContext = Window.EnterResizeDpiContext();
+                    Rect frame;
+                    Rect offsets;
+                    int dpi;
+                    try
+                    {
+                        frame = WindowUtils.GetWindowRectWithoutMargins(window.Handle);
+                        dpi = WindowContentArea.GetDpi(window.Handle);
+                        offsets = profile?.OffsetsAtDpi(dpi) ?? default;
+                        if (profile == null && edgePreset && WindowContentArea.TryGetEdgeOffsets(window.Handle, frame, out var measured))
+                        {
+                            offsets = measured;
+                        }
+                    }
+                    finally
+                    {
+                        Window.RestoreResizeDpiContext(dpiContext);
+                    }
+                    if (!WindowContentArea.IsValid(frame))
+                    {
+                        ShowContentFitMessage(window, "content_area_unavailable", "The active program or its effective area could not be measured.");
+                        return;
+                    }
+
+                    var exitKey = profile?.ExitKey ?? (edgePreset ? FullscreenExitKey.F11 : FullscreenExitKey.Escape);
+                    using var form = new ContentAreaForm(Path.GetFileName(executable), frame, dpi, offsets, exitKey,
+                                                         edgePreset, profile != null, _settings.Language);
+                    if (form.ShowDialog(window.Win32Window) != DialogResult.OK)
+                    {
+                        return;
+                    }
+                    profile = form.Profile;
+                    _contentAreas.Save(executable, profile);
+                    if (calibrate)
+                    {
+                        return;
+                    }
+                }
+
+                var fit = new WindowContentFit(window, profile, useEdgePreset: profile == null && edgePreset, result =>
+                {
+                    _contentFits.Remove(window.Handle);
+                    try
+                    {
+                        switch (result)
+                        {
+                            case ContentFitResult.Fitted:
+                                window.Menu?.UncheckSizeMenu();
+                                window.Menu?.UncheckMenuItems(MenuItemId.SC_ROLLUP);
+                                break;
+                            case ContentFitResult.FullscreenExitFailed:
+                                ShowContentFitMessage(window, "content_fullscreen_failed", "The program did not leave fullscreen. Check its calibrated fullscreen exit key.");
+                                break;
+                            case ContentFitResult.SizeRestricted:
+                                ShowContentFitMessage(window, "content_fit_restricted", "The program did not accept a 16:9 content area with its entire window on this screen.");
+                                break;
+                            case ContentFitResult.Unavailable:
+                                ShowContentFitMessage(window, "content_area_unavailable", "The active program or its effective area could not be measured.");
+                                break;
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeWindow)
+                        {
+                            window.Dispose();
+                        }
+                    }
+                });
+                _contentFits.Add(window.Handle, fit);
+                started = true;
+                fit.Start();
+            }
+            catch (Exception ex) when (IsContentProfileError(ex))
+            {
+                ShowContentFitMessage(window, "content_profile_error", "Could not read or save the content area calibration.");
+            }
+            finally
+            {
+                if (disposeWindow && !started)
+                {
+                    window.Dispose();
+                }
+            }
+        }
+
+        private static bool IsContentProfileError(Exception ex) =>
+            ex is IOException || ex is UnauthorizedAccessException || ex is XmlException;
+
+        private void ShowContentFitMessage(Window window, string key, string fallback)
+        {
+            MessageBox.Show(window.Win32Window, _settings.Language.GetValue(key, fallback),
+                _settings.Language.GetValue(MenuItemId.ContentFitItemName, "Fit content to 16:9"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void SetTransparencyMenuItem(Window window, int itemId)

@@ -128,7 +128,12 @@ namespace SmartSystemMenu
                         if (subItem.Type == MenuItemType.Item && subItem.Show)
                         {
                             var subItemId = MenuItemId.GetId(subItem.Name);
-                            var title = GetTransparencyTitle(subItemId);
+                            var title = subItemId switch
+                            {
+                                MenuItemId.SC_SIZE_CONTENT_FIT => _languageSettings.GetValue(subItem.Name, "Fit content to 16:9"),
+                                MenuItemId.SC_SIZE_CONTENT_CALIBRATE => _languageSettings.GetValue(subItem.Name, "Calibrate content area..."),
+                                _ => GetTransparencyTitle(subItemId)
+                            };
                             title = GetTitle(subItem.Name, title, true);
                             if (!IsMenuItem(subMenuHandle, subItemId))
                             {

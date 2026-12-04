@@ -44,6 +44,8 @@
           <item type="item" name="size_default" key1="" key2="" key3="" />
           <item type="separator" />
           <item type="item" name="size_custom" key1="" key2="" key3="" />
+          <item type="item" name="size_content_fit" key1="17" key2="16" key3="120" />
+          <item type="item" name="size_content_calibrate" key1="" key2="" key3="" />
         </items>
       </item>
       <item type="group" name="move_to" />

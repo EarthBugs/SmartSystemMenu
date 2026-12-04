@@ -446,7 +446,7 @@ namespace SmartSystemMenu
             }
         }
 
-        private static IntPtr EnterResizeDpiContext()
+        internal static IntPtr EnterResizeDpiContext()
         {
             // DWM reports physical pixels even when other window APIs virtualize coordinates.
             return Environment.OSVersion.Version >= new Version(10, 0, 14393)
@@ -454,7 +454,7 @@ namespace SmartSystemMenu
                 : IntPtr.Zero;
         }
 
-        private static void RestoreResizeDpiContext(IntPtr previousContext)
+        internal static void RestoreResizeDpiContext(IntPtr previousContext)
         {
             if (previousContext != IntPtr.Zero)
             {

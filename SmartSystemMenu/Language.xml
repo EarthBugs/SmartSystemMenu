@@ -24,6 +24,20 @@
       <item name="size_resizable" value="Resizable" />
       <item name="size_default" value="Default" />
       <item name="size_custom" value="Custom..." />
+      <item name="size_content_fit" value="Fit content to 16:9" />
+      <item name="size_content_calibrate" value="Calibrate content area..." />
+      <item name="content_offsets_help" value="Enter pixel offsets inward from the visible window edges." />
+      <item name="content_offset_right" value="Right" />
+      <item name="content_offset_bottom" value="Bottom" />
+      <item name="content_exit_key" value="Fullscreen exit key" />
+      <item name="content_area_dimensions" value="Effective area {0} × {1} px" />
+      <item name="content_offsets_invalid" value="The offsets must leave some area inside the window." />
+      <item name="content_use_edge_preset" value="Restore automatic measurement" />
+      <item name="content_clear_profile" value="Clear calibration" />
+      <item name="content_area_unavailable" value="The active program or its effective area could not be measured." />
+      <item name="content_fullscreen_failed" value="The program did not leave fullscreen. Check its calibrated fullscreen exit key." />
+      <item name="content_fit_restricted" value="The program did not accept a 16:9 content area with its entire window on this screen." />
+      <item name="content_profile_error" value="Could not read or save the content area calibration." />
       <item name="move_to" value="Move To" />
       <item name="monitor" value="Monitor " />
       <item name="alignment" value="Alignment" />
@@ -526,6 +540,20 @@
       <item name="size_resizable" value="可调整大小" />
       <item name="size_default" value="默认" />
       <item name="size_custom" value="自定义..." />
+      <item name="size_content_fit" value="有效区域调为 16:9" />
+      <item name="size_content_calibrate" value="标定有效区域…" />
+      <item name="content_offsets_help" value="以可见窗口外框为基准，填写四条边各向内偏移的像素数。" />
+      <item name="content_offset_right" value="右侧" />
+      <item name="content_offset_bottom" value="底部" />
+      <item name="content_exit_key" value="退出全屏键" />
+      <item name="content_area_dimensions" value="有效区域 {0} × {1} 像素" />
+      <item name="content_offsets_invalid" value="偏移量必须在窗口内留出有效区域。" />
+      <item name="content_use_edge_preset" value="恢复自动测量" />
+      <item name="content_clear_profile" value="清除标定" />
+      <item name="content_area_unavailable" value="无法识别当前程序或测量其有效区域。" />
+      <item name="content_fullscreen_failed" value="当前程序未退出全屏，请检查标定中设置的退出全屏键。" />
+      <item name="content_fit_restricted" value="当前程序限制了窗口大小，无法同时满足 16:9 和完整显示在当前屏幕内。" />
+      <item name="content_profile_error" value="无法读取或保存有效区域标定。" />
       <item name="move_to" value="移动到" />
       <item name="monitor" value="显示器" />
       <item name="alignment" value="对齐窗口到" />
@@ -778,6 +806,20 @@
       <item name="size_resizable" value="可調整大小" />
       <item name="size_default" value="預設" />
       <item name="size_custom" value="自訂..." />
+      <item name="size_content_fit" value="有效區域調為 16:9" />
+      <item name="size_content_calibrate" value="校準有效區域…" />
+      <item name="content_offsets_help" value="以可見視窗外框為基準，輸入四邊各自向內偏移的像素數。" />
+      <item name="content_offset_right" value="右側" />
+      <item name="content_offset_bottom" value="底部" />
+      <item name="content_exit_key" value="離開全螢幕鍵" />
+      <item name="content_area_dimensions" value="有效區域 {0} × {1} 像素" />
+      <item name="content_offsets_invalid" value="偏移量必須在視窗內留下有效區域。" />
+      <item name="content_use_edge_preset" value="恢復自動測量" />
+      <item name="content_clear_profile" value="清除校準" />
+      <item name="content_area_unavailable" value="無法識別目前的程式或測量有效區域。" />
+      <item name="content_fullscreen_failed" value="程式未離開全螢幕，請檢查校準時設定的離開全螢幕鍵。" />
+      <item name="content_fit_restricted" value="程式限制了視窗大小，無法在整個視窗留在目前螢幕內的同時將有效區域調為 16:9。" />
+      <item name="content_profile_error" value="無法讀取或儲存有效區域校準。" />
       <item name="move_to" value="移動到" />
       <item name="monitor" value="顯示器" />
       <item name="alignment" value="對齊" />

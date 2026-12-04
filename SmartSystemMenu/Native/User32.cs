@@ -16,6 +16,9 @@ namespace SmartSystemMenu.Native
         public static extern int EnumWindows(EnumWindowDelegate enumFunc, int lParam);
 
         [DllImport("user32.dll")]
+        public static extern bool EnumChildWindows(IntPtr parent, EnumWindowDelegate enumFunc, int lParam);
+
+        [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool EnumThreadWindows(int threadId, EnumWindowDelegate enumFunc, int lParam);
 
@@ -46,6 +49,15 @@ namespace SmartSystemMenu.Native
 
         [DllImport("user32.dll")]
         public static extern bool IsWindowVisible(IntPtr handle);
+
+        [DllImport("user32.dll")]
+        public static extern bool IsZoomed(IntPtr handle);
+
+        [DllImport("user32.dll")]
+        public static extern uint GetDpiForWindow(IntPtr handle);
+
+        [DllImport("user32.dll")]
+        public static extern void keybd_event(byte virtualKey, byte scanCode, uint flags, UIntPtr extraInfo);
 
         [DllImport("user32.dll")]
         public static extern IntPtr GetSystemMenu(IntPtr handle, bool revert);

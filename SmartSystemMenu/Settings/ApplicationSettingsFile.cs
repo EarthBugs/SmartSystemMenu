@@ -92,6 +92,23 @@ namespace SmartSystemMenu.Settings
                 })
                 .ToList();
 
+            var sizeMenu = settings.MenuItems.Items.FirstOrDefault(x => x.Type == MenuItemType.Group && x.Name == "size");
+            if (sizeMenu != null)
+            {
+                if (!sizeMenu.Items.Any(x => x.Name == MenuItemId.ContentFitItemName))
+                {
+                    sizeMenu.Items.Add(new MenuItem
+                    {
+                        Name = MenuItemId.ContentFitItemName,
+                        Shortcut = new KeyboardShortcut { Key1 = VirtualKeyModifier.Ctrl, Key2 = VirtualKeyModifier.Shift, Key3 = VirtualKey.VK_F9 }
+                    });
+                }
+                if (!sizeMenu.Items.Any(x => x.Name == MenuItemId.ContentCalibrateItemName))
+                {
+                    sizeMenu.Items.Add(new MenuItem { Name = MenuItemId.ContentCalibrateItemName });
+                }
+            }
+
             var nextMonitorElement = document.XPathSelectElement("/smartSystemMenu/mover/next");
             settings.NextMonitor = ReadShortcut(nextMonitorElement);
 
@@ -175,6 +192,16 @@ namespace SmartSystemMenu.Settings
                     Value = x.Attribute("value") != null ? x.Attribute("value").Value : string.Empty,
                 })
                  .ToDictionary(x => x.Name, y => y.Value, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in languageDocument.XPathSelectElements(
+                "/language/items/en/item[starts-with(@name,'size_content_') or starts-with(@name,'content_')]"))
+            {
+                var name = (string)item.Attribute("name");
+                if (!settings.Language.Items.ContainsKey(name))
+                {
+                    settings.Language.Items.Add(name, (string)item.Attribute("value") ?? string.Empty);
+                }
+            }
 
             return settings;
         }

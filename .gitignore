@@ -18,6 +18,8 @@ build/
 [Oo]bj/
 .vs/
 Application/
+agent/temp/
+ContentAreas.xml
 
 #NuGet
 packages/
