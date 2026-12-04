@@ -23,7 +23,7 @@ SmartSystemMenu 扩展了系统中所有窗口的系统菜单。 它会将下面
 * **通过鼠标拖动.** 允许通过鼠标拖动当前窗口。
 * **点击时穿过窗口.** 允许点击穿透当前窗口。
 * **在 Alt+Tab 列表中隐藏.** 允许当前窗口在任务栏和 Alt+Tab 切换中隐藏。
-* **调整窗口大小到.** 更改当前窗口的大小。
+* **调整窗口大小为。** 预设和「自定义」默认按可见窗口的位置和宽高计算，标题栏和可见外框计入尺寸。在宽度为 3840 像素的主屏幕上，可将左侧填为 `0`、宽度填为 `3840`，让窗口的可见边缘贴齐屏幕左右两侧。「常规」设置中也可以按包含透明边距的外框或窗口工作区调整大小。
 * **移动到.** 将当前窗口移动到另一个显示器。
 * **对齐窗口到.** 当前窗口与桌面上的9个位置中的任何一个对齐。
 * **透明度.** 更改当前窗口的透明度。
@@ -98,6 +98,8 @@ SmartSystemMenu.exe --title "Untitled - Notepad" -a topleft -p high --alwaysonto
 ```
 
 ## 安装方法
+
+下面的链接和包管理命令安装上游官方版。要构建这个 fork，请准备 .NET Framework 4.0 引用程序集和 Visual C++ 工具集，然后在仓库根目录运行 `MSBuild Build\Build.xml`。免安装版生成在 `Application`。使用 Visual Studio 2022 时可传入 `/p:PlatformToolset=v143`，并按需指定本机已安装的 Windows SDK。
 
 - 下载 [SmartSystemMenu](https://github.com/AlexanderPro/SmartSystemMenu/releases) zip 压缩包文件
 - [Chocolatey](https://chocolatey.org/): `choco install smartsystemmenu`

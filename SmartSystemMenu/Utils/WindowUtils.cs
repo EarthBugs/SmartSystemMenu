@@ -592,6 +592,11 @@ namespace SmartSystemMenu.Utils
         {
             GetWindowRect(hWnd, out var rect);
             var rectWithoutMargin = GetWindowRectWithoutMargins(hWnd);
+            if (rectWithoutMargin.Width <= 0 || rectWithoutMargin.Height <= 0)
+            {
+                return default;
+            }
+
             return new Rect
             {
                 Left = rectWithoutMargin.Left - rect.Left,

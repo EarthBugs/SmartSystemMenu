@@ -10,7 +10,7 @@ namespace SmartSystemMenu.Settings
 
         public SizerSettings()
         {
-            SizerType = WindowSizerType.WindowWithMargins;
+            SizerType = WindowSizerType.WindowWithoutMargins;
             ResizableByDefault = false;
         }
 

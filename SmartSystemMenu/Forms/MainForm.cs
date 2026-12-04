@@ -819,25 +819,8 @@ namespace SmartSystemMenu.Forms
                                 {
                                     window.ShowNormal();
 
-                                    if (_settings.Sizer.SizerType == WindowSizerType.WindowWithMargins)
-                                    {
-                                        window.SetSize(sizeForm.WindowWidth, sizeForm.WindowHeight, sizeForm.WindowLeft, sizeForm.WindowTop);
-                                    }
-                                    else if (_settings.Sizer.SizerType == WindowSizerType.WindowWithoutMargins)
-                                    {
-                                        var margins = window.GetSystemMargins();
-                                        window.SetSize(sizeForm.WindowWidth == null ? null : (sizeForm.WindowWidth + margins.Left + margins.Right),
-                                                       sizeForm.WindowHeight == null ? null : (sizeForm.WindowHeight + margins.Top + margins.Bottom),
-                                                       sizeForm.WindowLeft,
-                                                       sizeForm.WindowTop);
-                                    }
-                                    else
-                                    {
-                                        window.SetSize(sizeForm.WindowWidth == null ? null : (sizeForm.WindowWidth + (window.Size.Width - window.ClientSize.Width)),
-                                                       sizeForm.WindowHeight == null ? null : (sizeForm.WindowHeight + (window.Size.Height - window.ClientSize.Height)),
-                                                       sizeForm.WindowLeft,
-                                                       sizeForm.WindowTop);
-                                    }
+                                    window.SetSize(_settings.Sizer.SizerType, sizeForm.WindowWidth, sizeForm.WindowHeight,
+                                                   sizeForm.WindowLeft, sizeForm.WindowTop);
 
                                     window.Menu.UncheckSizeMenu();
                                     window.Menu.CheckMenuItem(MenuItemId.SC_SIZE_CUSTOM, true);
@@ -1277,25 +1260,7 @@ namespace SmartSystemMenu.Forms
             window.Menu.UncheckSizeMenu();
             window.Menu.CheckMenuItem(itemId, true);
             window.ShowNormal();
-            if (_settings.Sizer.SizerType == WindowSizerType.WindowWithMargins)
-            {
-                window.SetSize(item.Width, item.Height, item.Left, item.Top);
-            }
-            else if (_settings.Sizer.SizerType == WindowSizerType.WindowWithoutMargins)
-            {
-                var margins = window.GetSystemMargins();
-                window.SetSize(item.Width == null ? null : (item.Width + margins.Left + margins.Right),
-                               item.Height == null ? null : (item.Height + margins.Top + margins.Bottom), 
-                               item.Left, 
-                               item.Top);
-            }
-            else
-            {
-                window.SetSize(item.Width == null ? null : (item.Width + (window.Size.Width - window.ClientSize.Width)),
-                               item.Height == null ? null : (item.Height + (window.Size.Height - window.ClientSize.Height)), 
-                               item.Left,
-                               item.Top);
-            }
+            window.SetSize(_settings.Sizer.SizerType, item.Width, item.Height, item.Left, item.Top);
             window.Menu.UncheckMenuItems(MenuItemId.SC_ROLLUP);
         }
 

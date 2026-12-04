@@ -109,7 +109,10 @@ namespace SmartSystemMenu.Settings
             settings.Dimmer.Transparency = dimmerElement.Attribute("transparency") != null ? int.Parse(dimmerElement.Attribute("transparency").Value) : 0;
 
             var sizerElement = document.XPathSelectElement("/smartSystemMenu/sizer");
-            settings.Sizer.SizerType = sizerElement.Attribute("type") != null && !string.IsNullOrEmpty(sizerElement.Attribute("type").Value) ? (WindowSizerType)int.Parse(sizerElement.Attribute("type").Value) : WindowSizerType.WindowWithMargins;
+            if (int.TryParse((string)sizerElement.Attribute("type"), out var sizerType))
+            {
+                settings.Sizer.SizerType = (WindowSizerType)sizerType;
+            }
             settings.Sizer.ResizableByDefault = sizerElement.Attribute("resizableByDefault") != null && !string.IsNullOrEmpty(sizerElement.Attribute("resizableByDefault").Value) && sizerElement.Attribute("resizableByDefault").Value.ToLower() == "true";
 
             var saveSelectedItemsElement = document.XPathSelectElement("/smartSystemMenu/saveSelectedItems");

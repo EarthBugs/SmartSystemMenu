@@ -23,7 +23,7 @@ SmartSystemMenu extends system menu of all windows in the system. It appends nex
 * **Drag By Mouse.** Allows to drag by mouse the current window.
 * **Click Through.** Allows to click through the current window.
 * **Hide For Alt+Tab.** Allows to hide the current window for the Taskbar and Alt+Tab switch.
-* **Resize.** Allows to change the size of the current window.
+* **Resize.** Presets and the custom dialog use the visible window's coordinates and dimensions by default. For example, setting Left to 0 and Width to 3840 aligns the visible sides with a 3840-pixel-wide primary display. The title bar and visible frame count toward the size. The General settings also offer the full Windows rectangle and client-area sizing.
 * **Move To.** Allows to move the current window to another monitor.
 * **Alignment.** Allows the current window to be aligned with any of the 9 positions on the desktop.
 * **Transparency.** Allows to change the transparency of the current window.
@@ -100,6 +100,8 @@ SmartSystemMenu.exe --title "Untitled - Notepad" -a topleft -p high --alwaysonto
 
 Install
 --------------------
+
+The links below install the upstream release. To build this fork, run `MSBuild Build\Build.xml` from the repository root with the .NET Framework 4.0 reference assemblies and the Visual C++ toolset. The portable build is written to `Application`. With Visual Studio 2022, pass `/p:PlatformToolset=v143` and select an installed Windows SDK if needed.
 
 * Download the [SmartSystemMenu](https://github.com/AlexanderPro/SmartSystemMenu/releases) in the zip file
 * [Chocolatey](https://chocolatey.org/): `choco install smartsystemmenu`

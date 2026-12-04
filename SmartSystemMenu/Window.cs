@@ -36,6 +36,8 @@ namespace SmartSystemMenu
         private ToolStripMenuItem _menuItemClose;
         private ContextMenuStrip _systemTrayMenu;
 
+        private static readonly IntPtr PerMonitorDpiAwareContext = new IntPtr(-3);
+
         public const string ConsoleClassName = "ConsoleWindowClass";
 
         public IntPtr Handle { get; }
@@ -371,6 +373,93 @@ namespace SmartSystemMenu
         {
             var size = Size;
             MoveWindow(Handle, size.Left, size.Top, size.Width, height, true);
+        }
+
+        public Rect GetResizeBounds(WindowSizerType sizerType)
+        {
+            if (sizerType == WindowSizerType.WindowWithMargins)
+            {
+                return Size;
+            }
+            if (sizerType != WindowSizerType.WindowWithoutMargins)
+            {
+                var bounds = Size;
+                var client = ClientSize;
+                bounds.Right = bounds.Left + client.Width;
+                bounds.Bottom = bounds.Top + client.Height;
+                return bounds;
+            }
+
+            var previousContext = EnterResizeDpiContext();
+            try
+            {
+                var visible = WindowUtils.GetWindowRectWithoutMargins(Handle);
+                return visible.Width > 0 && visible.Height > 0 ? visible : Size;
+            }
+            finally
+            {
+                RestoreResizeDpiContext(previousContext);
+            }
+        }
+
+        public void SetSize(WindowSizerType sizerType, int? width, int? height, int? left, int? top)
+        {
+            if (sizerType == WindowSizerType.WindowWithoutMargins)
+            {
+                SetVisibleSize(width, height, left, top);
+                return;
+            }
+            if (sizerType != WindowSizerType.WindowWithMargins)
+            {
+                var bounds = Size;
+                var client = ClientSize;
+                width += bounds.Width - client.Width;
+                height += bounds.Height - client.Height;
+            }
+            SetSize(width, height, left, top);
+        }
+
+        private void SetVisibleSize(int? width, int? height, int? left, int? top)
+        {
+            var previousContext = EnterResizeDpiContext();
+            try
+            {
+                var monitor = MonitorFromWindow(Handle, MONITOR_DEFAULTTONEAREST);
+                var margins = GetSystemMargins();
+                SetSize(width + margins.Left + margins.Right, height + margins.Top + margins.Bottom,
+                        left - margins.Left, top - margins.Top);
+
+                // Moving to a monitor with different DPI can change the drag borders.
+                if (MonitorFromWindow(Handle, MONITOR_DEFAULTTONEAREST) != monitor)
+                {
+                    var updatedMargins = GetSystemMargins();
+                    if (!updatedMargins.Equals(margins))
+                    {
+                        SetSize(width + updatedMargins.Left + updatedMargins.Right, height + updatedMargins.Top + updatedMargins.Bottom,
+                                left - updatedMargins.Left, top - updatedMargins.Top);
+                    }
+                }
+            }
+            finally
+            {
+                RestoreResizeDpiContext(previousContext);
+            }
+        }
+
+        private static IntPtr EnterResizeDpiContext()
+        {
+            // DWM reports physical pixels even when other window APIs virtualize coordinates.
+            return Environment.OSVersion.Version >= new Version(10, 0, 14393)
+                ? SetThreadDpiAwarenessContext(PerMonitorDpiAwareContext)
+                : IntPtr.Zero;
+        }
+
+        private static void RestoreResizeDpiContext(IntPtr previousContext)
+        {
+            if (previousContext != IntPtr.Zero)
+            {
+                SetThreadDpiAwarenessContext(previousContext);
+            }
         }
 
         public void SetSize(int? width, int? height, int? left = null, int? top = null)

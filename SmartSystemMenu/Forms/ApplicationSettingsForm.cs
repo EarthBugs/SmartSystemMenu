@@ -147,7 +147,8 @@ namespace SmartSystemMenu.Forms
             cmbSizer.Items.Add(settings.Language.GetValue("sizer_window_with_margins"));
             cmbSizer.Items.Add(settings.Language.GetValue("sizer_window_without_margins"));
             cmbSizer.Items.Add(settings.Language.GetValue("sizer_window_client_area"));
-            cmbSizer.SelectedIndex = (int)settings.Sizer.SizerType;
+            cmbSizer.SelectedIndex = settings.Sizer.SizerType == WindowSizerType.WindowWithMargins ? 0
+                : settings.Sizer.SizerType == WindowSizerType.WindowWithoutMargins ? 1 : 2;
             chkEnableHighDPI.Checked = settings.EnableHighDPI;
             chkAeroGlass.Checked = settings.SaveSelectedItems.AeroGlass;
             chkAlwaysOnTop.Checked = settings.SaveSelectedItems.AlwaysOnTop;
@@ -618,7 +619,12 @@ namespace SmartSystemMenu.Forms
             settings.SaveSelectedItems.Buttons = chkButtons.Checked;
             settings.Dimmer.Color = txtDimmerColor.Text;
             settings.Dimmer.Transparency = trackbDimmerTransparency.Value;
-            settings.Sizer.SizerType = (WindowSizerType)cmbSizer.SelectedIndex;
+            settings.Sizer.SizerType = cmbSizer.SelectedIndex switch
+            {
+                0 => WindowSizerType.WindowWithMargins,
+                1 => WindowSizerType.WindowWithoutMargins,
+                _ => WindowSizerType.WindowClientArea
+            };
             settings.Sizer.ResizableByDefault = _settings.Sizer.ResizableByDefault;
             settings.EnableHighDPI = chkEnableHighDPI.Checked;
             settings.LowLevelHooksTimeout = _settings.LowLevelHooksTimeout;
