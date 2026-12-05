@@ -574,6 +574,28 @@ namespace SmartSystemMenu.Utils
             }
         }
 
+        public static bool TryGetMonitorBounds(IntPtr handle, out Rect bounds)
+        {
+            var monitor = new MonitorInfo();
+            monitor.Init();
+            var activeMonitor = MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST);
+            bool found = activeMonitor != IntPtr.Zero && GetMonitorInfo(activeMonitor, ref monitor);
+            bounds = monitor.rcMonitor;
+            return found && bounds.Width > 0 && bounds.Height > 0;
+        }
+
+        public static System.Drawing.Point GetResizePosition(Rect monitor, long left, long top, long width, long height)
+        {
+            if (width > monitor.Width || height > monitor.Height)
+            {
+                return new System.Drawing.Point(monitor.Left, monitor.Top);
+            }
+
+            return new System.Drawing.Point(
+                (int)Math.Max(monitor.Left, Math.Min(left, monitor.Right - Math.Max(1, width))),
+                (int)Math.Max(monitor.Top, Math.Min(top, monitor.Bottom - Math.Max(1, height))));
+        }
+
         public static Rect GetWindowRectWithoutMargins(IntPtr hWnd)
         {
             Rect size;

@@ -61,16 +61,6 @@ namespace SmartSystemMenu
             return ContentAreaProfile.DefaultDpi;
         }
 
-        public static bool TryGetMonitorBounds(IntPtr handle, out Rect bounds)
-        {
-            var monitor = new MonitorInfo();
-            monitor.Init();
-            var activeMonitor = MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST);
-            bool found = activeMonitor != IntPtr.Zero && GetMonitorInfo(activeMonitor, ref monitor);
-            bounds = monitor.rcMonitor;
-            return found && IsValid(bounds);
-        }
-
         public static bool IsFullscreen(IntPtr handle, Rect frame, Rect screen) =>
             !IsZoomed(handle) && Contains(frame, screen) &&
             (GetWindowLong(handle, GWL_STYLE) & WS_THICKFRAME) == 0;

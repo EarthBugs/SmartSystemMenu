@@ -826,10 +826,8 @@ namespace SmartSystemMenu.Forms
                                 var result = sizeForm.ShowDialog(window.Win32Window);
                                 if (result == DialogResult.OK)
                                 {
-                                    window.ShowNormal();
-
-                                    window.SetSize(_settings.Sizer.SizerType, sizeForm.WindowWidth, sizeForm.WindowHeight,
-                                                   sizeForm.WindowLeft, sizeForm.WindowTop);
+                                    window.ResizeOnCurrentMonitor(_settings.Sizer.SizerType, sizeForm.WindowWidth, sizeForm.WindowHeight,
+                                                                  sizeForm.WindowLeft, sizeForm.WindowTop);
 
                                     window.Menu.UncheckSizeMenu();
                                     window.Menu.CheckMenuItem(MenuItemId.SC_SIZE_CUSTOM, true);
@@ -1309,8 +1307,7 @@ namespace SmartSystemMenu.Forms
         {
             window.Menu.UncheckSizeMenu();
             window.Menu.CheckMenuItem(itemId, true);
-            window.ShowNormal();
-            window.SetSize(_settings.Sizer.SizerType, item.Width, item.Height, item.Left, item.Top);
+            window.ResizeOnCurrentMonitor(_settings.Sizer.SizerType, item.Width, item.Height, item.Left, item.Top);
             window.Menu.UncheckMenuItems(MenuItemId.SC_ROLLUP);
         }
 

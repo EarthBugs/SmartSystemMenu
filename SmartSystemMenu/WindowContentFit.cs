@@ -95,7 +95,7 @@ namespace SmartSystemMenu
             }
 
             var frame = WindowUtils.GetWindowRectWithoutMargins(handle);
-            if (!WindowContentArea.IsValid(frame) || !WindowContentArea.TryGetMonitorBounds(handle, out var currentScreen))
+            if (!WindowContentArea.IsValid(frame) || !WindowUtils.TryGetMonitorBounds(handle, out var currentScreen))
             {
                 return ContentFitResult.Unavailable;
             }
@@ -257,9 +257,8 @@ namespace SmartSystemMenu
 
         private static Rect PlaceFrame(Rect screen, Rect anchor, int width, int height)
         {
-            int left = Math.Max(screen.Left, Math.Min(anchor.Left, screen.Right - width));
-            int top = Math.Max(screen.Top, Math.Min(anchor.Top, screen.Bottom - height));
-            return new Rect { Left = left, Top = top, Right = left + width, Bottom = top + height };
+            var position = WindowUtils.GetResizePosition(screen, anchor.Left, anchor.Top, width, height);
+            return new Rect { Left = position.X, Top = position.Y, Right = position.X + width, Bottom = position.Y + height };
         }
 
         private void ApplyFrame(Rect frame) =>

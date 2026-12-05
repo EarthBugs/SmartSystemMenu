@@ -402,6 +402,49 @@ namespace SmartSystemMenu
             }
         }
 
+        public void ResizeOnCurrentMonitor(WindowSizerType sizerType, int? width, int? height, int? left, int? top)
+        {
+            var previousContext = EnterResizeDpiContext();
+            try
+            {
+                // Restoring a maximized window can move it to another monitor.
+                bool hasMonitor = WindowUtils.TryGetMonitorBounds(Handle, out var monitor);
+                var startingFrame = GetResizeBounds(WindowSizerType.WindowWithoutMargins);
+                ShowNormal();
+                if (!hasMonitor)
+                {
+                    SetSize(sizerType, width, height, left, top);
+                    return;
+                }
+
+                var current = GetResizeBounds(sizerType);
+                var visible = sizerType == WindowSizerType.WindowWithoutMargins
+                    ? current : GetResizeBounds(WindowSizerType.WindowWithoutMargins);
+                int offsetX = visible.Left - current.Left;
+                int offsetY = visible.Top - current.Top;
+                long visibleWidth = (long)(width ?? current.Width) + visible.Width - current.Width;
+                long visibleHeight = (long)(height ?? current.Height) + visible.Height - current.Height;
+                long leftAnchor = left.HasValue ? (long)left.Value + offsetX : startingFrame.Left;
+                long topAnchor = top.HasValue ? (long)top.Value + offsetY : startingFrame.Top;
+                var position = WindowUtils.GetResizePosition(monitor, leftAnchor, topAnchor, visibleWidth, visibleHeight);
+                SetSize(sizerType, width, height, position.X - offsetX, position.Y - offsetY);
+
+                // Applications may enforce their own size limits or change frame metrics when resized.
+                var actual = GetResizeBounds(WindowSizerType.WindowWithoutMargins);
+                bool requestedOversize = visibleWidth > monitor.Width || visibleHeight > monitor.Height;
+                var finalPosition = requestedOversize ? position :
+                    WindowUtils.GetResizePosition(monitor, actual.Left, actual.Top, actual.Width, actual.Height);
+                if (actual.Width > 0 && actual.Height > 0 && (finalPosition.X != actual.Left || finalPosition.Y != actual.Top))
+                {
+                    SetSize(WindowSizerType.WindowWithoutMargins, null, null, finalPosition.X, finalPosition.Y);
+                }
+            }
+            finally
+            {
+                RestoreResizeDpiContext(previousContext);
+            }
+        }
+
         public void SetSize(WindowSizerType sizerType, int? width, int? height, int? left, int? top)
         {
             if (sizerType == WindowSizerType.WindowWithoutMargins)
