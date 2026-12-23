@@ -108,6 +108,14 @@ SmartSystemMenu.exe --title "Untitled - Notepad" -a topleft -p high --alwaysonto
 - [Scoop](https://scoop.sh/): `scoop bucket add extras` and `scoop install extras/smartsystemmenu`
 - [WinGet](https://github.com/microsoft/winget-cli): `winget install --id=AlexanderPro.SmartSystemMenu  -e`
 
+## 许可证
+
+此 fork 采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) 发布，适用于 EarthBugs 有权授权的代码和其他内容。
+
+来自 [SmartSystemMenu 上游](https://github.com/AlexanderPro/SmartSystemMenu) 的代码仍可按[原版 MIT 许可证](LICENSE-MIT)使用。第三方内容按各自的许可声明使用。以前按 MIT 发布的副本仍可按 MIT 使用和再次分发。
+
+免安装版构建产物包含 `LICENSE` 和 `LICENSE-MIT`。
+
 要求
 --------------------
 

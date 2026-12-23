@@ -110,6 +110,15 @@ The links below install the upstream release. To build this fork, run `MSBuild B
 * [Scoop](https://scoop.sh/): `scoop bucket add extras` and `scoop install extras/smartsystemmenu`
 * [WinGet](https://github.com/microsoft/winget-cli): `winget install --id=AlexanderPro.SmartSystemMenu  -e`
 
+License
+--------------------
+
+This fork is distributed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) for code and other material EarthBugs is entitled to license, subject to the existing licenses below.
+
+Code from [upstream SmartSystemMenu](https://github.com/AlexanderPro/SmartSystemMenu) remains available under its [original MIT license](LICENSE-MIT). Third-party material follows its own license notices. Copies previously released under MIT can still be used and redistributed under MIT.
+
+Portable builds include both `LICENSE` and `LICENSE-MIT`.
+
 Requirements
 --------------------
 

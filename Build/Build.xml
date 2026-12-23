@@ -23,6 +23,7 @@
     <SmartSystemMenuConfigurationDestFile Include="$(ApplicationPath)\SmartSystemMenu.xml" />
     <SmartSystemMenuLanguageSourceFile Include="$(SmartSystemMenuProjectPath)\Language.xml" />
     <SmartSystemMenuLanguageDestFile Include="$(ApplicationPath)\Language.xml" />
+    <LicenseFile Include="..\LICENSE;..\LICENSE-MIT" />
     <EmptyTextForFile Include="Empty File" />
   </ItemGroup>
 
@@ -38,6 +39,7 @@
     <CallTarget Targets="Copy_Release_x32_SmartSystemMenu" />
     <CallTarget Targets="CopySmartSystemMenuConfigurationFile" />
     <CallTarget Targets="CopySmartSystemMenuLanguageFile" />
+    <CallTarget Targets="CopyLicenseFiles" />
   </Target>
 
   <Target Name="Build_Release_x32_SmartSystemMenuHook">
@@ -106,5 +108,9 @@
   <Target Name="CopySmartSystemMenuLanguageFile">
     <Message Text="Copy $(SmartSystemMenuLanguageSourceFile) to $(SmartSystemMenuProjectName)" />
     <Copy SourceFiles="@(SmartSystemMenuLanguageSourceFile)" DestinationFiles="@(SmartSystemMenuLanguageDestFile)" />
+  </Target>
+
+  <Target Name="CopyLicenseFiles">
+    <Copy SourceFiles="@(LicenseFile)" DestinationFolder="$(ApplicationPath)" />
   </Target>
 </Project>
